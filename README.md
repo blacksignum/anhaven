@@ -1,8 +1,6 @@
 
 # Anhaven
 
-**Android applications on Linux through rootless containers and native system integration.**
-
 Anhaven is an open-source project that aims to transform Android into a deeply integrated application environment within Linux. It is designed to run Android applications in rootless containers, without a virtual machine, and integrate them as naturally as possible with the Linux desktop, including individual application windows.
 
 Starting from official Android Generic System Images (GSIs), Anhaven progressively adapts the internal architecture of Android to take advantage of the services, libraries and infrastructure already available on Linux. Rather than maintaining two independent implementations of equivalent functionality, the project seeks to replace redundant Android components while preserving the interfaces, behaviour and security contracts expected by Android applications.
