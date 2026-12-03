@@ -1,10 +1,15 @@
+
 # Anhaven
 
-Anhaven is an open-source project developing a compatibility and translation layer that connects Android APIs and system services to native Linux services, libraries and interfaces. Its goal is to run Android applications in rootless containers, without a virtual machine, while integrating them as closely as possible with the Linux desktop, including individual application windows.
+**Android applications on Linux through rootless containers and native system integration.**
 
-Rather than duplicating functionality already available on Linux, Anhaven aims to replace redundant Android implementations with native Linux services and libraries, preserving the interfaces and behaviour expected by Android applications.
+Anhaven is an open-source project that aims to transform Android into a deeply integrated application environment within Linux. It is designed to run Android applications in rootless containers, without a virtual machine, and integrate them as naturally as possible with the Linux desktop, including individual application windows.
 
-Anhaven uses official Android Generic System Images (GSIs) as the basis for its reduced Android environments, with the goal of retaining only the components required for application compatibility and delegating as much functionality as technically possible to Linux. The project targets Android 10–17, with Android 14 currently serving as the primary platform for advanced integration development and validation.
+Starting from official Android Generic System Images (GSIs), Anhaven progressively adapts the internal architecture of Android to take advantage of the services, libraries and infrastructure already available on Linux. Rather than maintaining two independent implementations of equivalent functionality, the project seeks to replace redundant Android components while preserving the interfaces, behaviour and security contracts expected by Android applications.
+
+This approach combines system-level integration, API translation, binary compatibility and native Linux interoperability. Its objective is to retain only the Android components necessary for application compatibility and delegate as much functionality as technically possible to the host system.
+
+The project targets Android 10–17, with Android 14 currently serving as the primary platform for advanced integration development and validation.
 
 ## Architecture
 
