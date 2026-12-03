@@ -1,23 +1,24 @@
 # Anhaven
 
-**Android applications on Linux through rootless containers and native system integration.**
-
-Anhaven is an open-source project building a compatibility and translation layer between Android and Linux APIs and system services. It aims to run Android applications in rootless containers, without a virtual machine, while integrating them as closely as possible with the Linux desktop, including individual application windows.
+Anhaven is an open-source project developing a compatibility and translation layer that connects Android APIs and system services to native Linux services, libraries and interfaces. Its goal is to run Android applications in rootless containers, without a virtual machine, while integrating them as closely as possible with the Linux desktop, including individual application windows.
 
 Rather than duplicating functionality already available on Linux, Anhaven aims to replace redundant Android implementations with native Linux services and libraries, preserving the interfaces and behaviour expected by Android applications.
 
-Anhaven uses official Android Generic System Images (GSIs) as its starting point, with the goal of retaining only the Android components necessary for application compatibility and delegating as much functionality as technically possible to Linux. The project targets Android 10–17, with Android 14 currently serving as the main platform for advanced integration development and validation.
+Anhaven uses official Android Generic System Images (GSIs) as the basis for its reduced Android environments, with the goal of retaining only the components required for application compatibility and delegating as much functionality as technically possible to Linux. The project targets Android 10–17, with Android 14 currently serving as the primary platform for advanced integration development and validation.
 
 ## Architecture
 
-The compatibility and translation layer relies on four main types of components:
+The compatibility and translation layer relies on five main types of components:
 
 - **Façades:** preserve the APIs, interfaces and functional contracts expected by Android applications and system components.
 - **Adapters:** translate calls, parameters, events and behaviour between Android and Linux.
 - **Communication bridges:** connect Android processes to native Linux services and libraries.
+- **Binary compatibility mechanisms:** enable Android processes to use native Linux libraries and drivers where differences in binary interfaces would otherwise prevent direct interoperability.
 - **Security and supervision mechanisms:** manage permissions, process identity, resource isolation, service recovery and lifecycle management.
 
 Essential Android components, including ART, Bionic, Binder and the necessary parts of the Android framework, are retained. Anhaven-specific replacement components are kept separate from the reduced Android image wherever technically possible.
+
+Integration is designed around native Linux capabilities and standard interfaces rather than dependencies on specific desktop applications. KDE Plasma and Wayland currently serve as the primary desktop environment and display protocol for integration development and validation.
 
 ## Native Linux integration
 
@@ -28,7 +29,10 @@ The following areas have received implementation or experimental development wor
 | Window management | WindowManager | KWin, Wayland |
 | Graphics composition | SurfaceFlinger | KWin, Wayland |
 | GPU rendering | Android graphics stack | Mesa, Venus, Zink |
+| Direct Vulkan driver integration | Android Vulkan loader and driver interface | Native Linux Vulkan drivers, experimental glibc/Bionic compatibility layer |
+| Pointer and keyboard input | Android input framework | Wayland |
 | Audio | AudioFlinger, Audio HAL | PipeWire, WirePlumber |
+| Audio effects | Android audio effects framework | PipeWire, native Linux audio processing |
 | Audio and video codecs | Codec2, OpenMAX IL | FFmpeg, VA-API |
 | Media extraction | MediaExtractor | libavformat |
 | Media recording and muxing | MediaRecorder, MediaMuxer | FFmpeg |
@@ -59,10 +63,10 @@ The following areas are candidates for further development or investigation. Ded
 
 | Functionality | Android component or interface | Linux technology to investigate |
 |---|---|---|
-| Input and text composition | InputFlinger, input method framework | libinput, Wayland, IBus, Fcitx5 |
-| Storage and media indexing | vold, MediaProvider, scoped storage | Linux VFS, UDisks2, KIO |
+| Input methods and text composition | Android input method framework | Wayland text-input protocols, IBus, Fcitx5 |
+| Storage management and media indexing | vold, MediaProvider, scoped storage | Linux VFS, UDisks2, KIO |
 | Power management and suspend | PowerManager, SystemSuspend, Doze | systemd-logind, UPower, cgroups |
-| Security and credentials | Android Keystore, KeyMint, Gatekeeper | TPM2, Secret Service, KWallet, where compatible with security contracts |
+| Hardware-backed security and credentials | Android Keystore, KeyMint, Gatekeeper | TPM2, Secret Service, KWallet, where compatible with security contracts |
 | Accounts and autofill | AccountManager, Autofill framework | Native account and credential services |
 | Accessibility | Android accessibility framework | AT-SPI |
 | Background tasks and alarms | JobScheduler, AlarmManager | systemd, Background Portal |
@@ -80,6 +84,8 @@ Not all Android functionality has a direct Linux equivalent. Where delegation is
 ## Development status
 
 Anhaven is under active development. The integrations described above are not a list of fully released features. Current work focuses on validating individual components, consolidating them into a reduced Android environment and extending compatibility across supported Android versions and hardware configurations.
+
+Experimental implementations are evaluated for functional compatibility, performance, resource consumption and security before being incorporated into the project's intended architecture.
 
 ## Licence
 
