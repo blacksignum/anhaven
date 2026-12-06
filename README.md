@@ -1,7 +1,5 @@
 <h1 align="center">Anhaven</h1>
 
-<p align="center"><strong>English</strong> | <a href="README.pt-BR.md">Português (Brasil)</a></p>
-
 <p align="center">Anhaven is an open-source project designed to run Android applications in rootless Linux containers, without a virtual machine, whilst achieving the deepest possible integration with the Linux desktop.</p>
 
 <p align="center">Its architecture progressively replaces redundant Android implementations with native Linux services, libraries and drivers, reducing Android to its functional minimum whilst preserving application compatibility and security.</p>
