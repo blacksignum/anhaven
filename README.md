@@ -1,12 +1,16 @@
-# Anhaven
+<h1 align="center">Anhaven</h1>
 
-Anhaven is an open-source project designed to run Android applications in rootless Linux containers, without a virtual machine, whilst integrating them naturally with the Linux desktop.
+<p align="center"><strong>English</strong> | <a href="README.pt-BR.md">Português (Brasil)</a></p>
 
-Its objective is to achieve the deepest possible integration between Android and Linux by replacing redundant Android implementations with native Linux services, libraries and drivers. This approach aims to reduce Android to its functional minimum whilst preserving application compatibility and security.
+<p align="center">Anhaven is an open-source project designed to run Android applications in rootless Linux containers, without a virtual machine, whilst achieving the deepest possible integration with the Linux desktop.</p>
 
-The project targets Android 10–17 on x86 and x86-64 computers, with Android 14 and KDE Plasma/Wayland currently serving as the primary development and validation platforms.
+<p align="center">Its architecture progressively replaces redundant Android implementations with native Linux services, libraries and drivers, reducing Android to its functional minimum whilst preserving application compatibility and security.</p>
 
-## Project history
+<hr>
+
+<h3 align="center">Project history</h3>
+
+<hr>
 
 - **MultiPak and Waydroid:** initial integration of Waydroid into MultiPak.
 - **Independent runtime:** separation from MultiPak and abandonment of Waydroid's privileged LXC architecture in favour of a custom rootless OCI-based runtime.
@@ -19,7 +23,11 @@ The project targets Android 10–17 on x86 and x86-64 computers, with Android 14
 - **Minimal Android image:** abandonment of unmodified GSIs as the intended product architecture in favour of progressively reduced images derived from official GSIs, retaining only the Android components necessary for application compatibility, functionality and security.
 - **Architectural consolidation:** unification of the custom runtime, reduced Android environment and native Linux integration infrastructure into a single architecture.
 
-## Architecture
+<hr>
+
+<h3 align="center">Architecture</h3>
+
+<hr>
 
 The compatibility and translation layer relies on five main types of components:
 
@@ -37,7 +45,11 @@ Graphics and audio development provide initial applications of this mechanism, w
 
 Integration is designed around native Linux capabilities and standard interfaces rather than dependencies on specific desktop applications. KDE Plasma and Wayland currently serve as the primary desktop environment and display protocol for integration development and validation.
 
-## Native Linux integration
+<hr>
+
+<h3 align="center">Native Linux integration</h3>
+
+<hr>
 
 The following areas have received implementation or experimental development work. They are at different stages of integration and validation.
 
@@ -92,7 +104,11 @@ The following areas have received implementation or experimental development wor
 | Cryptographic key management | Android Keystore, KeyMint | Software cryptography, host-side key custody |
 | Call management and legacy VoIP interfaces | Telecom, SIP, RTP | Native Linux networking and audio infrastructure |
 
-## Further integration areas
+<hr>
+
+<h3 align="center">Further integration areas</h3>
+
+<hr>
 
 The following areas are candidates for further development or remain at preliminary stages of integration. The Linux technologies listed are potential integration targets, not commitments to a particular implementation.
 
@@ -124,7 +140,11 @@ The following areas are candidates for further development or remain at prelimin
 
 Not all Android functionality has a direct Linux equivalent. Where complete delegation is not possible without compromising compatibility or security, Anhaven seeks to retain the smallest functional Android implementation necessary to preserve the relevant contracts.
 
-## Architectural reduction
+<hr>
+
+<h3 align="center">Architectural reduction</h3>
+
+<hr>
 
 Beyond integrating Android functionality with Linux, Anhaven systematically reduces the Android system itself, with the objective of producing an Android image as close to the functional minimum as technically possible.
 
@@ -161,7 +181,11 @@ This process also aims to separate Android-version-specific compatibility requir
 
 The intended public architecture consists of a progressively reduced Android image derived from official GSIs, the custom rootless runtime and the corresponding Linux integration components. Earlier experimental implementations are retained as development references rather than maintained as parallel product architectures.
 
-## Development status
+<hr>
+
+<h3 align="center">Development status</h3>
+
+<hr>
 
 Anhaven is under active development. The integrations described above are not a list of fully released features.
 
@@ -175,7 +199,11 @@ Offline validation, validation within a running Android environment and testing 
 
 Broader application compatibility, additional Android versions, hardware support and distribution-independent qualification remain ongoing development objectives.
 
-## Licence
+<hr>
+
+<h3 align="center">Licence</h3>
+
+<hr>
 
 Anhaven is licensed under the GNU General Public License v3.0 only (`GPL-3.0-only`).
 
