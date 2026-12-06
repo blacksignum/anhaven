@@ -1,14 +1,10 @@
 # Anhaven
 
-Anhaven is an open-source project that aims to transform Android into a deeply integrated application environment within Linux. It is designed to run Android applications in rootless containers, without a virtual machine, and integrate them as naturally as possible with the Linux desktop, including individual application windows.
+Anhaven is an open-source project designed to run Android applications in rootless Linux containers, without a virtual machine, whilst integrating them naturally with the Linux desktop.
 
-Starting from official Android Generic System Images (GSIs), Anhaven progressively adapts the internal architecture of Android to take advantage of the services, libraries, drivers and infrastructure already available on Linux. Rather than maintaining two independent implementations of equivalent functionality, the project seeks to replace redundant Android components whilst preserving the interfaces, behaviour and security contracts expected by Android applications.
+Its objective is to achieve the deepest possible integration between Android and Linux by replacing redundant Android implementations with native Linux services, libraries and drivers. This approach aims to reduce Android to its functional minimum whilst preserving application compatibility and security.
 
-This approach combines system-level integration, API translation, binary compatibility and native Linux interoperability. Its objective is to retain only the Android components necessary for application compatibility and delegate as much functionality as technically possible to the host system.
-
-Anhaven is designed around a unified architecture in which Android provides the application environment and Linux provides the underlying system capabilities wherever technically possible.
-
-The project targets Android 10–17, with Android 14 currently serving as the primary platform for advanced integration development and validation. The initial hardware focus is on conventional x86 and x86-64 desktop and laptop computers.
+The project targets Android 10–17 on x86 and x86-64 computers, with Android 14 and KDE Plasma/Wayland currently serving as the primary development and validation platforms.
 
 ## Project history
 
