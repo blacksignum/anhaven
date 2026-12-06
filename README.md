@@ -18,7 +18,7 @@
 - **Native Linux integration:** progressive delegation of Android functionality to native Linux services, libraries and drivers.
 - **Binary interoperability:** development of a shared Bionic/glibc compatibility infrastructure enabling Android processes to load selected native Linux libraries and drivers directly.
 - **Architectural reduction:** systematic elimination of redundant Android services, libraries, hardware abstraction layers and system modules.
-- **Minimal Android image:** abandonment of unmodified GSIs as the intended product architecture in favour of progressively reduced images derived from official GSIs, retaining only the Android components necessary for application compatibility, functionality and security.
+- **Minimal Android image:** progressive reduction of Android images obtained directly from AOSP CI builds, retaining only the components necessary for application compatibility, functionality and security, whilst delegating redundant implementations to native Linux services and libraries.
 - **Architectural consolidation:** unification of the custom runtime, reduced Android environment and native Linux integration infrastructure into a single architecture.
 
 <hr>
