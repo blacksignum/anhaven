@@ -34,22 +34,16 @@ The compatibility and translation layer relies on five main types of components:
 - **Façades:** preserve the APIs, interfaces and functional contracts expected by Android applications and system components.
 - **Adapters:** translate calls, parameters, events and behaviour between Android and Linux.
 - **Communication bridges:** connect Android processes to native Linux services and libraries.
-- **Binary compatibility mechanisms:** enable Android processes to use native Linux libraries and drivers where differences in binary interfaces would otherwise prevent direct interoperability.
+- **Binary compatibility mechanisms:** enable interoperability between Android and native Linux libraries and drivers.
 - **Security and supervision mechanisms:** manage permissions, process identity, resource isolation, service recovery and lifecycle management.
 
 Essential Android components, including ART, Bionic, Binder and the necessary parts of the Android framework, are retained. Anhaven-specific replacement components are kept separate from the reduced Android image wherever technically possible.
 
-The project also develops a shared binary compatibility infrastructure between Android's Bionic C library and Linux's glibc environment. This infrastructure enables selected native Linux libraries and drivers to be loaded directly into Android processes, reducing the need for separate Android implementations, additional service processes and inter-process communication.
+A shared Bionic/glibc compatibility infrastructure enables Android processes to load selected native Linux libraries and drivers directly, reducing redundant implementations, intermediary processes and communication overhead.
 
-Graphics and audio development provide initial applications of this mechanism, with further use being explored across other subsystems. Compatibility is established individually for the relevant libraries, drivers and binary interfaces rather than assumed for arbitrary Linux software.
+Integration is designed around native Linux capabilities and standard interfaces rather than specific desktop applications. KDE Plasma and Wayland currently serve as the primary development and validation environment.
 
-The audio architecture combines native Linux real-time processing with EEVDF-based scheduling for Android application threads. A native scheduling broker manages thread identification, scheduling requests, resource limits, revocation and recovery without requiring administrative privileges or modifications to the host's security policies.
-
-Service supervision and recovery make use of native Linux mechanisms, including systemd user services, socket activation, pidfds, namespaces and shared memory. These mechanisms support process isolation, controlled resource access and recovery from individual service failures.
-
-Integration is designed around native Linux capabilities and standard interfaces rather than dependencies on specific desktop applications. KDE Plasma and Wayland currently serve as the primary desktop environment and display protocol for integration development and validation.
-
-Android 14 currently serves as the reference platform for the consolidated architecture. Shared runtime components and native Linux integration mechanisms are intended to be reused across future Android versions, with version-specific implementations retained only where differences in Android contracts, binary interfaces or capabilities require them.
+Android 14 serves as the current reference platform. The architecture distinguishes shared Linux integration mechanisms from Android-version-specific compatibility requirements, facilitating future support for additional Android releases.
 
 <hr>
 
@@ -116,16 +110,6 @@ The following areas have received implementation or experimental development wor
 | Call management and legacy VoIP interfaces | Telecom, SIP, RTP | Native Linux networking and audio infrastructure |
 | Service supervision and recovery | Android service lifecycle and recovery mechanisms | systemd user services, socket activation, pidfd, memfd |
 
-The graphics architecture enables Android applications to participate in the Linux desktop as individual windows, whilst preserving the Android display, window and input contracts required by applications. Cursor presentation is delegated to the Linux compositor, including standard cursor shapes, visibility control and application-defined cursor bitmaps.
-
-Screen capture integration is bidirectional: Android applications can request access to Linux windows, Android windows or desktop outputs through the native Linux screen capture infrastructure, whilst Linux applications can capture Android windows through the corresponding desktop interfaces. Consent and revocation are integrated with the native desktop portal.
-
-Complete protection of secure window content remains dependent on compositor support for the relevant exclusion mechanisms. Current mitigations are not considered equivalent to comprehensive protected-content guarantees.
-
-The low-latency audio architecture preserves Android FAST and AAudio contracts whilst delegating audio processing and scheduling responsibilities to native Linux infrastructure. It supports dynamic and static audio playback, low-latency recording, shared-memory audio transport and recovery from individual service failures.
-
-Android application threads remain subject to the guarantees and limitations of non-real-time Linux scheduling. Consequently, low-latency functionality does not imply unconditional real-time execution under arbitrary system loads.
-
 <hr>
 
 <h3 align="center">Further integration areas</h3>
@@ -161,44 +145,31 @@ The following areas are candidates for further development or remain at prelimin
 
 Not all Android functionality has a direct Linux equivalent. Where complete delegation is not possible without compromising compatibility or security, Anhaven seeks to retain the smallest functional Android implementation necessary to preserve the relevant contracts.
 
-<hr>
-
 <h3 align="center">Architectural reduction</h3>
 
 <hr>
 
 Beyond integrating Android functionality with Linux, Anhaven systematically reduces the Android system itself, with the objective of producing an Android image as close to the functional minimum as technically possible.
 
-The project distinguishes between the interfaces required by Android applications and the internal implementations responsible for providing their functionality. Preserving an interface does not necessarily require preserving its original Android implementation.
+The project distinguishes between the interfaces required by Android applications and their underlying implementations. Preserving an interface does not necessarily require preserving its original implementation.
 
 Current architectural reduction targets include:
 
 - Legacy HIDL and HWBinder infrastructure.
 - Redundant Vendor Native Development Kit (VNDK) snapshots and compatibility libraries.
-- Hardware Composer and other redundant hardware abstraction layer implementations.
+- Redundant hardware abstraction layer implementations.
 - Original window management, display management and graphics composition implementations.
 - Redundant graphics buffer management, allocation and synchronisation mechanisms.
-- Device discovery and input processing infrastructure.
-- Android cursor rendering and sprite composition infrastructure.
+- Device discovery, input processing and cursor rendering infrastructure.
 - Redundant audio and multimedia services, policy implementations and client libraries.
-- Redundant audio thread scheduling and resource management implementations.
+- Redundant scheduling and resource management mechanisms.
 - Redundant screen capture and display recording implementations.
 - Duplicate graphics, rendering, typography and image processing libraries.
 - Unnecessary APEX modules and their dependencies.
-- Hardware-specific services and implementations that are not required by the Linux desktop environment.
+- Hardware-specific services unnecessary in the Linux desktop environment.
 - Redundant storage, memory management and system service infrastructure.
 
-Substantial reductions of the legacy HIDL and HWBinder infrastructure, VNDK compatibility libraries and original Android graphics services have been incorporated into an integrated Android 14 development composition.
-
-The audited native library set has been reduced to the point at which no direct dependencies on `libhidlbase.so` remain. Historical VNDK snapshots have been removed, and the remaining snapshots have been reduced to minimal compatibility sets that preserve the required linker namespaces, binary interfaces and isolation boundaries.
-
-The original audio server and audio policy implementations have undergone substantial replacement and reduction, with audio processing, routing and resource management progressively delegated to native Linux infrastructure.
-
-Redundant cursor rendering and sprite composition implementations have been physically eliminated from the corresponding Android components, with cursor presentation delegated to the Linux compositor whilst preserving the interfaces required by Android applications.
-
-The screen capture architecture has similarly replaced redundant internal recording mechanisms with an integration based on native Linux screen capture services, whilst retaining the Android contracts required for application compatibility.
-
-Architectural reduction is not limited to system services or hardware abstraction layers. It also extends to internal library dependencies, duplicated processing pipelines, intermediary communication mechanisms and unnecessary binary compatibility infrastructure.
+Substantial reductions have already been incorporated into the Android 14 development platform. Historical VNDK snapshots have been removed, the remaining snapshots have been reduced to essential compatibility sets, and the audited native library set no longer directly depends on `libhidlbase.so`.
 
 The preferred architectural approach follows four principles:
 
@@ -207,9 +178,9 @@ The preferred architectural approach follows four principles:
 3. Selectively reduce original Android implementations where their continued presence is necessary.
 4. Preserve components whose removal would compromise application compatibility, functionality, security or performance.
 
-This process also aims to separate Android-version-specific compatibility requirements from the shared Linux integration infrastructure, reducing the development and maintenance effort required to support multiple Android releases.
+The intended public architecture consists of a reduced Android image derived from official AOSP builds, the custom rootless runtime and the corresponding Linux integration components.
 
-The intended public architecture consists of a progressively reduced Android image derived from official AOSP builds, the custom rootless runtime and the corresponding Linux integration components. Earlier experimental implementations are retained as development references rather than maintained as parallel product architectures.
+<hr>
 
 #### Current image reduction
 
