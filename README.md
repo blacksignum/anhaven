@@ -19,7 +19,9 @@
 - **Binary interoperability:** development of a shared Bionic/glibc compatibility infrastructure enabling Android processes to load selected native Linux libraries and drivers directly.
 - **Architectural reduction:** systematic elimination of redundant Android services, libraries, hardware abstraction layers and system modules.
 - **Minimal Android image:** progressive reduction of Android images obtained directly from AOSP CI builds, retaining only the components necessary for application compatibility, functionality and security, whilst delegating redundant implementations to native Linux services and libraries.
-- **Architectural consolidation:** unification of the custom runtime, reduced Android environment and native Linux integration infrastructure into a single architecture.
+- **Native graphics integration:** development of an integrated graphics architecture delegating window management, display presentation, input handling and cursor rendering to native Linux infrastructure.
+- **Low-latency audio integration:** development of a native Linux-backed audio architecture supporting Android FAST and AAudio MMAP through shared memory, PipeWire and Linux scheduling mechanisms, without requiring administrative privileges.
+- **Architectural consolidation:** unification of the custom runtime, reduced Android environment, native graphics architecture and low-latency audio infrastructure into a single Android 14 development platform.
 
 <hr>
 
@@ -41,7 +43,13 @@ The project also develops a shared binary compatibility infrastructure between A
 
 Graphics and audio development provide initial applications of this mechanism, with further use being explored across other subsystems. Compatibility is established individually for the relevant libraries, drivers and binary interfaces rather than assumed for arbitrary Linux software.
 
+The audio architecture combines native Linux real-time processing with EEVDF-based scheduling for Android application threads. A native scheduling broker manages thread identification, scheduling requests, resource limits, revocation and recovery without requiring administrative privileges or modifications to the host's security policies.
+
+Service supervision and recovery make use of native Linux mechanisms, including systemd user services, socket activation, pidfds, namespaces and shared memory. These mechanisms support process isolation, controlled resource access and recovery from individual service failures.
+
 Integration is designed around native Linux capabilities and standard interfaces rather than dependencies on specific desktop applications. KDE Plasma and Wayland currently serve as the primary desktop environment and display protocol for integration development and validation.
+
+Android 14 currently serves as the reference platform for the consolidated architecture. Shared runtime components and native Linux integration mechanisms are intended to be reused across future Android versions, with version-specific implementations retained only where differences in Android contracts, binary interfaces or capabilities require them.
 
 <hr>
 
@@ -64,12 +72,15 @@ The following areas have received implementation or experimental development wor
 | Typography and font rendering | HWUI, Android font infrastructure | HarfBuzz, FreeType, Fontconfig |
 | Image decoding and processing | HWUI, Android imaging libraries | libpng, libjpeg-turbo, libwebp, giflib |
 | Pointer, keyboard and touch input | EventHub, InputReader, Android input framework | Wayland, libinput, libxkbcommon |
+| Cursor management and rendering | PointerController, SpriteController | Wayland cursor-shape-v1, wl_shm, KWin |
 | Stylus and graphics tablet input | Android input framework | Wayland tablet protocols, libinput |
 | Game controllers and peripheral management | Android input and device interfaces | Linux evdev, sysfs, power supply and LED interfaces |
 | Audio playback and recording | AudioFlinger, Audio HAL, AAudio | PipeWire, WirePlumber, ALSA |
-| Low-latency and exclusive audio | FAST, AAudio MMAP | PipeWire, ALSA, shared memory |
+| Low-latency and exclusive audio | AudioTrack FAST, OpenSL ES, AAudio MMAP | PipeWire, ALSA, shared memory, RTKit, EEVDF |
+| Audio thread scheduling | Android audio thread priority mechanisms | Linux EEVDF scheduler, pidfd, native scheduling broker |
 | Audio policy and device routing | AudioPolicyService, AudioService, AudioDeviceBroker | PipeWire, WirePlumber, ALSA |
 | Audio effects | Android audio effects framework | PipeWire, native Linux audio processing |
+| Application audio capture | AudioPlaybackCapture, AudioPolicy | PipeWire, WirePlumber |
 | Real-time scheduling | SchedulingPolicyService | RTKit, Linux scheduler |
 | Media resource scheduling | ResourceManager, cpuset policies | Linux cgroups v2 |
 | Audio and video codecs | MediaCodec, Codec2, OpenMAX IL | FFmpeg, VA-API |
@@ -77,6 +88,7 @@ The following areas have received implementation or experimental development wor
 | Media parsing | MediaParser | libavformat, native Linux media workers |
 | Media recording and muxing | MediaRecorder, MediaMuxer | FFmpeg |
 | Media playback and streaming | MediaPlayer, media framework | FFmpeg, Linux media infrastructure |
+| MIDI synthesis and interactive music playback | Sonivox, JET | Native Linux audio processing |
 | WebView | Chromium WebView | WebKitGTK |
 | Camera capture and buffer delivery | CameraService, Camera HAL | PipeWire, Camera Portal, DMA-BUF |
 | Bluetooth | Android Bluetooth stack | BlueZ |
@@ -89,6 +101,7 @@ The following areas have received implementation or experimental development wor
 | Vibration | Vibrator HAL | Linux evdev |
 | Location | Android location services | GeoClue |
 | File access | Storage Access Framework | XDG Desktop Portals |
+| Media indexing and thumbnails | MediaProvider | Native Linux file metadata and thumbnail infrastructure |
 | Printing | Android printing framework | CUPS, IPP |
 | Contacts | ContactsProvider | Akonadi |
 | Calendar | CalendarProvider | Akonadi, libical |
@@ -97,10 +110,21 @@ The following areas have received implementation or experimental development wor
 | Performance hints | Power HAL | power-profiles-daemon |
 | Clipboard integration | Android clipboard services | Wayland clipboard mechanisms |
 | Notifications and transient messages | NotificationManager, Android toasts | Freedesktop notification services |
-| Screen capture and sharing | MediaProjection, virtual displays | KWin, Wayland, Mesa |
+| Bidirectional screen capture and sharing | MediaProjection, virtual displays | XDG ScreenCast Portal, KWin, PipeWire, Wayland, Mesa |
 | External display presentation | Presentation API, DisplayManager | Wayland outputs, native Linux display management |
 | Cryptographic key management | Android Keystore, KeyMint | Software cryptography, host-side key custody |
 | Call management and legacy VoIP interfaces | Telecom, SIP, RTP | Native Linux networking and audio infrastructure |
+| Service supervision and recovery | Android service lifecycle and recovery mechanisms | systemd user services, socket activation, pidfd, memfd |
+
+The graphics architecture enables Android applications to participate in the Linux desktop as individual windows, whilst preserving the Android display, window and input contracts required by applications. Cursor presentation is delegated to the Linux compositor, including standard cursor shapes, visibility control and application-defined cursor bitmaps.
+
+Screen capture integration is bidirectional: Android applications can request access to Linux windows, Android windows or desktop outputs through the native Linux screen capture infrastructure, whilst Linux applications can capture Android windows through the corresponding desktop interfaces. Consent and revocation are integrated with the native desktop portal.
+
+Complete protection of secure window content remains dependent on compositor support for the relevant exclusion mechanisms. Current mitigations are not considered equivalent to comprehensive protected-content guarantees.
+
+The low-latency audio architecture preserves Android FAST and AAudio contracts whilst delegating audio processing and scheduling responsibilities to native Linux infrastructure. It supports dynamic and static audio playback, low-latency recording, shared-memory audio transport and recovery from individual service failures.
+
+Android application threads remain subject to the guarantees and limitations of non-real-time Linux scheduling. Consequently, low-latency functionality does not imply unconditional real-time execution under arbitrary system loads.
 
 <hr>
 
@@ -118,20 +142,19 @@ The following areas are candidates for further development or remain at prelimin
 | Input event dispatch and processing | InputDispatcher, InputFlinger | Native Linux input and desktop infrastructure |
 | Input methods and text composition | Android input method framework | Wayland text-input protocols, IBus, Fcitx5 |
 | Storage management | vold, scoped storage | Linux VFS, UDisks2, native filesystem infrastructure |
-| Media indexing and thumbnails | MediaProvider | Native Linux file indexing and thumbnail services |
 | Power management and suspend | PowerManager, SystemSuspend, Doze | systemd-logind, UPower, cgroups |
 | Device locking and authentication | Keyguard, Android credential interfaces | Linux desktop session locking, native authentication infrastructure |
 | Hardware-backed security and credentials | Android Keystore, KeyMint, Gatekeeper | TPM2, Secret Service, KWallet, where compatible with security contracts |
 | Biometric authentication | BiometricPrompt, Android biometric framework | fprintd, native Linux authentication infrastructure |
 | Accounts and autofill | AccountManager, Autofill framework | Native account and credential services |
-| Accessibility | Android accessibility framework | AT-SPI |
+| Extended accessibility integration | Android accessibility framework | AT-SPI |
 | Background tasks and alarms | JobScheduler, AlarmManager | systemd, Background Portal |
 | Appearance and desktop preferences | Android settings framework | Settings Portal, native desktop settings |
 | Regional settings | Android locale, time and timezone services | Linux locale and time services |
 | Drag and drop and file associations | Android drag-and-drop, intents | Wayland Data Device, XDG MIME, OpenURI Portal |
 | Extended notification integration | NotificationManager | Freedesktop notification services and actions |
 | System interfaces | SystemUI | Native Linux desktop interfaces |
-| Extended screen capture and sharing | MediaProjection | ScreenCast Portal, PipeWire |
+| Further optimisation of screen capture | MediaProjection, graphics composition infrastructure | DMA-BUF, PipeWire, native Linux GPU buffer sharing |
 | System logging and diagnostics | Android logging and diagnostic services | systemd-journald, native Linux diagnostic infrastructure |
 | Specialised hardware | Cellular, NFC, TV and other hardware services | ModemManager, PC/SC, Linux DVB and CEC interfaces |
 | Protected media | DRM and CAS frameworks | Authorised content protection technologies, where available |
@@ -156,7 +179,10 @@ Current architectural reduction targets include:
 - Original window management, display management and graphics composition implementations.
 - Redundant graphics buffer management, allocation and synchronisation mechanisms.
 - Device discovery and input processing infrastructure.
+- Android cursor rendering and sprite composition infrastructure.
 - Redundant audio and multimedia services, policy implementations and client libraries.
+- Redundant audio thread scheduling and resource management implementations.
+- Redundant screen capture and display recording implementations.
 - Duplicate graphics, rendering, typography and image processing libraries.
 - Unnecessary APEX modules and their dependencies.
 - Hardware-specific services and implementations that are not required by the Linux desktop environment.
@@ -165,6 +191,12 @@ Current architectural reduction targets include:
 Substantial reductions of the legacy HIDL and HWBinder infrastructure, VNDK compatibility libraries and original Android graphics services have been incorporated into an integrated Android 14 development composition.
 
 The audited native library set has been reduced to the point at which no direct dependencies on `libhidlbase.so` remain. Historical VNDK snapshots have been removed, and the remaining snapshots have been reduced to minimal compatibility sets that preserve the required linker namespaces, binary interfaces and isolation boundaries.
+
+The original audio server and audio policy implementations have undergone substantial replacement and reduction, with audio processing, routing and resource management progressively delegated to native Linux infrastructure.
+
+Redundant cursor rendering and sprite composition implementations have been physically eliminated from the corresponding Android components, with cursor presentation delegated to the Linux compositor whilst preserving the interfaces required by Android applications.
+
+The screen capture architecture has similarly replaced redundant internal recording mechanisms with an integration based on native Linux screen capture services, whilst retaining the Android contracts required for application compatibility.
 
 Architectural reduction is not limited to system services or hardware abstraction layers. It also extends to internal library dependencies, duplicated processing pipelines, intermediary communication mechanisms and unnecessary binary compatibility infrastructure.
 
@@ -177,7 +209,22 @@ The preferred architectural approach follows four principles:
 
 This process also aims to separate Android-version-specific compatibility requirements from the shared Linux integration infrastructure, reducing the development and maintenance effort required to support multiple Android releases.
 
-The intended public architecture consists of a progressively reduced Android image derived from official GSIs, the custom rootless runtime and the corresponding Linux integration components. Earlier experimental implementations are retained as development references rather than maintained as parallel product architectures.
+The intended public architecture consists of a progressively reduced Android image derived from official AOSP builds, the custom rootless runtime and the corresponding Linux integration components. Earlier experimental implementations are retained as development references rather than maintained as parallel product architectures.
+
+#### Current image reduction
+
+The current Android 14 development image has undergone an initial cumulative round of physical reductions.
+
+| Metric | Size |
+|---|---:|
+| Original AOSP CI image (ZIP) | 959.46 MiB |
+| Reduced Android image (ZIP) | 650.93 MiB |
+| Absolute reduction | 308.53 MiB |
+| Percentage reduction | **32.16%** |
+
+These figures refer exclusively to the compressed Android image, rather than the complete Anhaven distribution package, which also includes the custom runtime and corresponding integration components.
+
+Further physical reductions are planned following cumulative architectural validation, including the elimination of redundant Android implementations identified during the development of the native graphics, audio and multimedia architectures.
 
 <hr>
 
@@ -187,9 +234,19 @@ The intended public architecture consists of a progressively reduced Android ima
 
 Anhaven is under active development. The integrations described above are not a list of fully released features.
 
-The current Android 14 development platform has reached integrated runtime validation of substantial architectural reductions, including window and display management, graphics composition, rendering dependencies, graphics memory accounting and direct camera buffer delivery.
+Android 14 currently serves as the reference development platform for the project's consolidated architecture, supporting both x86 and x86_64 application environments.
 
-Current development focuses on consolidating these advances with direct native Linux GPU driver integration, the progressively reduced audio and multimedia infrastructure, and the remaining Android system components.
+Substantial architectural reductions and native Linux integrations have undergone runtime validation, including window and display management, graphics composition, rendering dependencies, graphics memory accounting, GPU driver interoperability, direct camera buffer delivery, input processing and native cursor management.
+
+The native audio architecture has undergone runtime validation across both x86 and x86_64 application environments, including low-latency playback and recording, FAST, OpenSL ES, AAudio MMAP, scheduling delegation and recovery from individual service failures.
+
+The graphics architecture has also undergone runtime validation of bidirectional screen capture, desktop-native consent, projection lifecycle management and application window integration.
+
+The independently validated audio and graphics architectures have now been incorporated into a single cumulative development composition. This composition has passed comprehensive offline validation, including binary compatibility, dependency resolution, Android runtime artefacts, component integrity, supervision, isolation and reversible system deployment.
+
+Integrated runtime qualification of the cumulative architecture is currently in progress.
+
+Following cumulative validation, development will focus on further physical elimination of redundant Android implementations, simplification of the remaining graphics and multimedia infrastructure, and deeper delegation to native Linux services and libraries.
 
 Development includes reproducible builds, dependency analysis, binary interface verification, component isolation, resource consumption measurements and reversible system modifications.
 
@@ -203,8 +260,8 @@ Broader application compatibility, additional Android versions, hardware support
 
 <hr>
 
-Anhaven is licensed under the GNU General Public License v3.0 only (`GPL-3.0-only`).
+Anhaven is licensed under the GNU General Public License v3.0 only (GPL-3.0-only).
 
-Third-party components and derivative works retain their applicable licences and copyright notices.
+Third-party components remain subject to their respective licences.
 
 Android is a trademark of Google LLC. Anhaven is an independent open-source project and is not affiliated with or endorsed by Google LLC.
