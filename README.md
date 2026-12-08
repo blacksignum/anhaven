@@ -145,6 +145,8 @@ The following areas are candidates for further development or remain at prelimin
 
 Not all Android functionality has a direct Linux equivalent. Where complete delegation is not possible without compromising compatibility or security, Anhaven seeks to retain the smallest functional Android implementation necessary to preserve the relevant contracts.
 
+<hr>
+
 <h3 align="center">Architectural reduction</h3>
 
 <hr>
@@ -179,8 +181,6 @@ The preferred architectural approach follows four principles:
 4. Preserve components whose removal would compromise application compatibility, functionality, security or performance.
 
 The intended public architecture consists of a reduced Android image derived from official AOSP builds, the custom rootless runtime and the corresponding Linux integration components.
-
-<hr>
 
 #### Current image reduction
 
